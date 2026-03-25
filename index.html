@@ -47,8 +47,27 @@
 
       </div>
 
-      <!-- Prepayment sub-section (populated in feat/prepayment) -->
-      <div id="prepayment-section"></div>
+      <!-- Prepayment sub-section -->
+      <div id="prepayment-section">
+        <label class="prepayment-toggle">
+          <input type="checkbox" id="prepayment-toggle" />
+          Simulate Prepayment
+        </label>
+        <div class="prepayment-inputs" id="prepayment-inputs" hidden>
+          <div class="field">
+            <label for="lump-sum">One-time Lump Sum (₹)</label>
+            <input type="number" id="lump-sum" min="0" step="10000" value="0" />
+          </div>
+          <div class="field">
+            <label for="lump-sum-month">Apply at Month #</label>
+            <input type="number" id="lump-sum-month" min="1" step="1" value="12" />
+          </div>
+          <div class="field">
+            <label for="extra-emi">Monthly Extra Payment (₹)</label>
+            <input type="number" id="extra-emi" min="0" step="1000" value="0" />
+          </div>
+        </div>
+      </div>
 
       <button class="btn-calculate" id="btn-calculate" type="button">
         Calculate
