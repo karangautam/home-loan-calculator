@@ -261,12 +261,33 @@ function exportCSV() {
   URL.revokeObjectURL(a.href);
 }
 
+// ─── Prepayment Inputs ───────────────────────────────────────────────────────
+
+/**
+ * Read prepayment values from the UI.
+ * Exposed on window so calculator.js can call it without import coupling.
+ */
+window.getPrepaymentInputs = function () {
+  const toggle = document.getElementById('prepayment-toggle');
+  if (!toggle || !toggle.checked) return {};
+  return {
+    lumpSum:      parseFloat(document.getElementById('lump-sum').value)      || 0,
+    lumpSumMonth: parseInt(document.getElementById('lump-sum-month').value)  || 1,
+    extraEMI:     parseFloat(document.getElementById('extra-emi').value)     || 0,
+  };
+};
+
 // ─── Event Wiring ────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-calculate').addEventListener('click', calculate);
   document.getElementById('btn-export').addEventListener('click', exportCSV);
   document.getElementById('principal').addEventListener('input', updatePrincipalHint);
+
+  // Toggle prepayment inputs visibility
+  const toggle = document.getElementById('prepayment-toggle');
+  const inputs = document.getElementById('prepayment-inputs');
+  toggle.addEventListener('change', () => { inputs.hidden = !toggle.checked; });
 
   // Run on load with default values
   calculate();
