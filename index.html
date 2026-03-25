@@ -5,9 +5,136 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Home Loan Calculator</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js loaded here for feat/charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-  <!-- populated across feature branches -->
+  <header class="site-header">
+    <h1>Home Loan Calculator</h1>
+    <p class="subtitle">Plan your EMI, visualize your repayment, simulate prepayments</p>
+  </header>
+
+  <main class="container">
+
+    <!-- ── Input Panel ─────────────────────────────────── -->
+    <section class="card input-panel" aria-label="Loan inputs">
+      <h2>Loan Details</h2>
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="principal">Loan Amount (₹)</label>
+          <input type="number" id="principal" min="0" step="10000"
+                 value="5000000" aria-describedby="principal-hint" />
+          <span id="principal-hint" class="hint"></span>
+        </div>
+
+        <div class="field">
+          <label for="rate">Annual Interest Rate (%)</label>
+          <input type="number" id="rate" min="0.1" max="30" step="0.05"
+                 value="8.5" />
+        </div>
+
+        <div class="field tenure-field">
+          <label for="tenure">Loan Tenure</label>
+          <div class="tenure-row">
+            <input type="number" id="tenure" min="1" step="1" value="20" />
+            <select id="tenure-unit" aria-label="Tenure unit">
+              <option value="years" selected>Years</option>
+              <option value="months">Months</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Prepayment sub-section (populated in feat/prepayment) -->
+      <div id="prepayment-section"></div>
+
+      <button class="btn-calculate" id="btn-calculate" type="button">
+        Calculate
+      </button>
+    </section>
+
+    <!-- ── Summary Cards ───────────────────────────────── -->
+    <section class="summary-grid" id="summary" aria-label="Loan summary" hidden>
+
+      <div class="summary-card accent-blue">
+        <span class="summary-label">Monthly EMI</span>
+        <span class="summary-value" id="s-emi">—</span>
+      </div>
+
+      <div class="summary-card accent-green">
+        <span class="summary-label">Total Principal</span>
+        <span class="summary-value" id="s-principal">—</span>
+      </div>
+
+      <div class="summary-card accent-red">
+        <span class="summary-label">Total Interest</span>
+        <span class="summary-value" id="s-interest">—</span>
+      </div>
+
+      <div class="summary-card accent-purple">
+        <span class="summary-label">Total Payment</span>
+        <span class="summary-value" id="s-total">—</span>
+      </div>
+
+      <!-- Prepayment savings cards (shown in feat/prepayment) -->
+      <div class="summary-card accent-orange" id="s-savings-card" hidden>
+        <span class="summary-label">Interest Saved</span>
+        <span class="summary-value" id="s-interest-saved">—</span>
+      </div>
+
+      <div class="summary-card accent-teal" id="s-months-card" hidden>
+        <span class="summary-label">Months Saved</span>
+        <span class="summary-value" id="s-months-saved">—</span>
+      </div>
+
+    </section>
+
+    <!-- ── Charts ─────────────────────────────────────── -->
+    <section class="card charts-section" id="charts-section" hidden>
+      <h2>Breakdown</h2>
+      <div class="charts-grid">
+        <div class="chart-wrap">
+          <canvas id="chart-pie" aria-label="Principal vs Interest pie chart"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-line" aria-label="Remaining balance over time"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Amortization Table ──────────────────────────── -->
+    <section class="card table-section" id="table-section" hidden>
+      <div class="table-header-row">
+        <h2>Payment Schedule</h2>
+        <button class="btn-export" id="btn-export" type="button">Export CSV</button>
+      </div>
+      <div class="table-scroll">
+        <table id="amortization-table" aria-label="Amortization schedule">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Opening Balance</th>
+              <th>EMI</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Prepayment</th>
+              <th>Closing Balance</th>
+            </tr>
+          </thead>
+          <tbody id="amortization-body"></tbody>
+          <tfoot id="amortization-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Open-source · <a href="DECISIONS.md">Decision Log</a></p>
+  </footer>
+
   <script src="calculator.js"></script>
   <script src="charts.js"></script>
 </body>
