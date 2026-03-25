@@ -142,14 +142,40 @@ function renderSummary(schedule, baseTotalInterest) {
 
 // ─── Render Table ─────────────────────────────────────────────────────────────
 
+/**
+ * Aggregate monthly rows into yearly buckets for the "Yearly view" toggle.
+ */
+function toYearlyRows(rows) {
+  const years = {};
+  rows.forEach(r => {
+    const yr = Math.ceil(r.month / 12);
+    if (!years[yr]) {
+      years[yr] = { year: yr, opening: r.opening, emi: 0, principal: 0, interest: 0, prepayment: 0, closing: r.closing };
+    }
+    years[yr].emi        += r.emi;
+    years[yr].principal  += r.principal;
+    years[yr].interest   += r.interest;
+    years[yr].prepayment += r.prepayment;
+    years[yr].closing     = r.closing;   // last month of the year
+  });
+  return Object.values(years);
+}
+
 function renderTable(rows) {
   const tbody = document.getElementById('amortization-body');
   const tfoot = document.getElementById('amortization-foot');
+  const thead = document.querySelector('#amortization-table thead tr');
   tbody.innerHTML = '';
+
+  const isYearly = document.getElementById('yearly-view')?.checked;
+  const displayRows = isYearly ? toYearlyRows(rows) : rows;
+
+  // Update first column header
+  thead.cells[0].textContent = isYearly ? 'Year' : 'Month';
 
   let sumEMI = 0, sumPrincipal = 0, sumInterest = 0, sumPrepayment = 0;
 
-  rows.forEach(r => {
+  displayRows.forEach(r => {
     sumEMI += r.emi;
     sumPrincipal += r.principal;
     sumInterest += r.interest;
@@ -158,7 +184,7 @@ function renderTable(rows) {
     const tr = document.createElement('tr');
     if (r.prepayment > 0) tr.classList.add('row-prepayment');
     tr.innerHTML = `
-      <td>${r.month}</td>
+      <td>${isYearly ? r.year : r.month}</td>
       <td>${fmtINR(r.opening)}</td>
       <td>${fmtINR(r.emi)}</td>
       <td>${fmtINR(r.principal)}</td>
@@ -233,6 +259,12 @@ function calculate() {
   if (typeof renderCharts === 'function') {
     renderCharts(schedule, P);
   }
+
+  // Scroll summary into view on first calculation (not on load)
+  if (window._hasCalculated) {
+    document.getElementById('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  window._hasCalculated = true;
 }
 
 // ─── CSV Export ──────────────────────────────────────────────────────────────
@@ -288,6 +320,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.getElementById('prepayment-toggle');
   const inputs = document.getElementById('prepayment-inputs');
   toggle.addEventListener('change', () => { inputs.hidden = !toggle.checked; });
+
+  // ── Slider ↔ Number input sync ─────────────────────────────────────────────
+  function syncSlider(numberId, sliderId) {
+    const num = document.getElementById(numberId);
+    const sld = document.getElementById(sliderId);
+    if (!num || !sld) return;
+    num.addEventListener('input', () => { sld.value = num.value; });
+    sld.addEventListener('input', () => {
+      num.value = sld.value;
+      if (numberId === 'principal') updatePrincipalHint();
+    });
+  }
+  syncSlider('principal', 'principal-slider');
+  syncSlider('rate', 'rate-slider');
+  syncSlider('tenure', 'tenure-slider');
+
+  // Tenure slider max adapts to unit
+  document.getElementById('tenure-unit').addEventListener('change', () => {
+    const unit = document.getElementById('tenure-unit').value;
+    document.getElementById('tenure-slider').max = unit === 'years' ? 30 : 360;
+  });
+
+  // ── Enter key to calculate ─────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') calculate();
+  });
+
+  // ── Yearly view toggle ─────────────────────────────────────────────────────
+  document.getElementById('yearly-view').addEventListener('change', () => {
+    if (lastSchedule) renderTable(lastSchedule.schedule.rows);
+  });
 
   // Run on load with default values
   calculate();
