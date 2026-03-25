@@ -16,6 +16,15 @@ let lineChart = null;
  * @param {number} P         Original principal
  */
 function renderCharts(schedule, P) {
+  if (typeof Chart === 'undefined') {
+    const note = document.getElementById('chart-runtime-note');
+    if (note) note.hidden = false;
+    return;
+  }
+
+  const note = document.getElementById('chart-runtime-note');
+  if (note) note.hidden = true;
+
   const { rows, totalInterest, totalPrincipal, totalPrepayment } = schedule;
 
   // Thin out the line chart data for large schedules (plot every N months)

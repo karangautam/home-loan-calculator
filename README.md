@@ -22,12 +22,12 @@ No `npm install`. No dev server. It just works.
 
 ## Inputs
 
-| Field | Description |
-|-------|-------------|
-| Loan Amount (₹) | Principal borrowed |
-| Annual Interest Rate (%) | Yearly interest rate |
-| Loan Tenure | Duration in years or months |
-| Prepayment — Lump Sum | One-time extra payment at a chosen month |
+| Field                      | Description                                       |
+| -------------------------- | ------------------------------------------------- |
+| Loan Amount (₹)            | Principal borrowed                                |
+| Annual Interest Rate (%)   | Yearly interest rate                              |
+| Loan Tenure                | Duration in years or months                       |
+| Prepayment — Lump Sum      | One-time extra payment at a chosen month          |
 | Prepayment — Monthly Extra | Fixed extra amount added to principal every month |
 
 ## Sample Calculation
@@ -65,3 +65,52 @@ feat/ui-polish        → main
 ```
 
 See `DECISIONS.md` for the rationale behind key choices.
+
+## Production Deployment (Free)
+
+This project is productionized as a static site on GitHub Pages using the free default github.io domain.
+
+### 1. Enable Hosting
+
+1. Push this repository to GitHub.
+2. Open repository settings -> Pages.
+3. Under Build and deployment, set Source to Deploy from a branch.
+4. Select `main` branch and `/ (root)` folder.
+5. Save, then wait for deployment to complete.
+
+GitHub will publish the site at:
+
+`https://<your-github-username>.github.io/<repository-name>/`
+
+### 2. CI Checks
+
+This repository includes a free GitHub Actions workflow at `.github/workflows/ci.yml` that runs on pushes and pull requests to `main`.
+
+The workflow performs:
+
+- Basic HTML sanity check (`<!DOCTYPE html>` exists in `index.html`)
+- JavaScript syntax checks for `calculator.js` and `charts.js`
+
+### 3. Go-Live Checklist
+
+- Verify sample case: `₹50,00,000` at `8.5%` for `20 years` gives EMI around `₹43,391`
+- Verify prepayment scenarios (lump sum and monthly extra) reduce total interest/tenure
+- Verify yearly view toggle and CSV export
+- Verify charts load and update on calculate
+- Verify mobile layout and readability
+- Verify behavior in latest Chrome, Safari, Firefox, and Edge
+
+### 4. Rollback
+
+If a deployment introduces issues:
+
+1. Revert the faulty commit on `main`
+2. Push the revert commit
+3. GitHub Pages auto-redeploys to the last good version
+
+### 5. Production Limitations
+
+- Chart rendering depends on Chart.js CDN availability
+- No analytics or error monitoring in v1
+- No custom domain in v1
+- For educational/estimation purposes only (not financial advice)

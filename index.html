@@ -122,6 +122,9 @@
     <!-- ── Charts ─────────────────────────────────────── -->
     <section class="card charts-section" id="charts-section" hidden>
       <h2>Breakdown</h2>
+      <p class="runtime-note" id="chart-runtime-note" hidden>
+        Charts are temporarily unavailable. Core loan calculations and schedule data are still accurate.
+      </p>
       <div class="charts-grid">
         <div class="chart-wrap">
           <canvas id="chart-pie" aria-label="Principal vs Interest pie chart"></canvas>
@@ -167,6 +170,10 @@
 
   <footer class="site-footer">
     <p>Open-source · <a href="DECISIONS.md">Decision Log</a></p>
+    <p class="disclaimer">
+      Disclaimer: This calculator is for educational and estimation purposes only and does not constitute
+      financial advice. Loan terms and repayment values may vary by lender.
+    </p>
   </footer>
 
   <script src="calculator.js"></script>
